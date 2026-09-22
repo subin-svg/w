@@ -1,0 +1,47 @@
+import re
+from django import forms
+from .mock_data import DATES, PRICING, CARDS
+from .services import METHODS, INSTALLMENTS
+
+class MockPaymentForm(forms.Form):
+    date = forms.ChoiceField(choices=[(d['id'], d['id']) for d in DATES])
+    grade = forms.ChoiceField(choices=[(g, g) for g in PRICING])
+    seats = forms.JSONField()
+    discount = forms.ChoiceField(choices=[(x, x) for x in ('none', 'youth', 'coupon')])
+    method = forms.ChoiceField(choices=[(m, m) for m in METHODS], error_messages={'required': '결제수단을 선택해주세요.'})
+    card = forms.ChoiceField(required=False, choices=[(c, c) for c in CARDS])
+    installment = forms.ChoiceField(required=False, choices=[(i, i) for i in INSTALLMENTS])
+    approval_code = forms.CharField(max_length=20, error_messages={'required': '테스트 승인 코드 DEMO를 입력해주세요.'})
+    terms_finance = forms.BooleanField(required=True)
+    terms_privacy = forms.BooleanField(required=True)
+    terms_provider = forms.BooleanField(required=True)
+    attempt = forms.CharField(max_length=64)
+
+    def clean_seats(self):
+        seats = self.cleaned_data['seats']
+        if not isinstance(seats, list) or not 1 <= len(seats) <= 4:
+            raise forms.ValidationError('좌석을 1~4매 선택해주세요.')
+        if any(not isinstance(s, str) or not re.fullmatch(r'[1-9][0-9]?-[1-9][0-9]?', s) for s in seats):
+            raise forms.ValidationError('올바른 좌석을 선택해주세요.')
+        if len(set(seats)) != len(seats):
+            raise forms.ValidationError('중복 좌석은 선택할 수 없습니다.')
+        for seat in seats:
+            row, col = map(int, seat.split('-'))
+            if not (2 <= row <= 8 and 1 <= col <= 16) or (row == 7 and 9 <= col <= 11):
+                raise forms.ValidationError('선택할 수 없는 좌석입니다.')
+        return seats
+
+    def clean_approval_code(self):
+        value = self.cleaned_data['approval_code']
+        if value != 'DEMO':
+            raise forms.ValidationError('테스트 승인 코드는 DEMO입니다.')
+        return value
+
+    def clean(self):
+        data = super().clean()
+        if data.get('method') == '신용카드':
+            if not data.get('card'):
+                self.add_error('card', '카드사를 선택해주세요.')
+            if not data.get('installment'):
+                self.add_error('installment', '할부 개월을 선택해주세요.')
+        return data
