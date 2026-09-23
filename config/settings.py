@@ -141,3 +141,6 @@ REST_FRAMEWORK = {
 # 로컬에 Redis가 없어도 서버는 뜬다(redis-py는 실제 명령 실행 시점에만 연결을 시도한다).
 # 좌석 임시선점(hold_seat) 계열 API만 Redis가 없으면 에러가 난다.
 REDIS_URL = os.environ.get("REDIS_URL", "redis://127.0.0.1:6379/0")
+
+# Kakao Map - JavaScript key is provided through environment variable.
+KAKAO_MAP_JS_KEY = os.environ.get("KAKAO_MAP_JS_KEY", "")
