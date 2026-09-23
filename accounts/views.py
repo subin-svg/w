@@ -36,6 +36,22 @@ class LogoutView(APIView):
         return success_response()
 
 
+class MemberMeView(APIView):
+    """
+    GET /api/auth/me/ — 지금 로그인된 사용자가 누군지 확인.
+    (기존 스켈레톤에 없던 엔드포인트 — WEB 프론트가 모든 페이지 헤더에서
+    로그인 상태 표시·세션 만료 감지에 쓰고 있어서 새로 추가함)
+
+    비로그인 상태면 401을 반환합니다. 프론트는 401을 "로그인 안 됨"으로 처리하도록
+    이미 되어있어서, 굳이 200 + {"logged_in": false} 형태로 응답할 필요는 없습니다.
+    """
+
+    def get(self, request):
+        if not request.user.is_authenticated:
+            raise PermissionDeniedError("로그인이 필요합니다.")
+        return success_response(MemberSerializer(request.user).data)
+
+
 class MemberRegisterView(generics.CreateAPIView):
     """POST /api/auth/register/ — 14장 회원가입 화면"""
 

@@ -4,6 +4,7 @@
 from rest_framework import generics
 from rest_framework.views import APIView
 
+from common.mixins import EnvelopeMixin
 from common.response import success_response
 
 from . import services
@@ -11,7 +12,7 @@ from .models import Coupon
 from .serializers import CouponSerializer
 
 
-class CouponListView(generics.ListAPIView):
+class CouponListView(EnvelopeMixin, generics.ListAPIView):
     """GET /api/coupons/?status=AVAILABLE — 14.4절, 14.6절"""
 
     serializer_class = CouponSerializer

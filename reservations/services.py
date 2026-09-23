@@ -4,6 +4,7 @@
 import uuid
 
 from django.db import transaction
+from django.utils import timezone
 
 from catalog import services as catalog_services
 from catalog.models import Seat, SeatStatus
@@ -52,3 +53,33 @@ def cancel_reservation(reservation: Reservation, allow_seat_resale: bool) -> Non
     if allow_seat_resale:
         seat_ids = reservation.reservation_seats.values_list("seat_id", flat=True)
         Seat.objects.filter(pk__in=seat_ids).update(seat_status=SeatStatus.AVAILABLE)
+
+
+def count_reserving_members(schedule_id: int) -> int:
+    """8장 관리자 대시보드: 해당 회차를 예매한 서로 다른 회원 수(취소/만료/환불 제외)."""
+    return (
+        Reservation.objects.filter(schedule_id=schedule_id)
+        .exclude(
+            reservation_status__in=[
+                ReservationStatus.CANCELLED,
+                ReservationStatus.EXPIRED,
+                ReservationStatus.REFUNDED,
+            ]
+        )
+        .values("member_id")
+        .distinct()
+        .count()
+    )
+
+
+def count_confirmed_reservations(schedule_id: int) -> int:
+    """8장 관리자 대시보드: 해당 회차의 확정 예매 건수."""
+    return Reservation.objects.filter(schedule_id=schedule_id, reservation_status=ReservationStatus.CONFIRMED).count()
+
+
+def count_todays_confirmed_reservations() -> int:
+    """8장 관리자 대시보드: 오늘 확정된 전체 예매 건수."""
+    today = timezone.localdate()
+    return Reservation.objects.filter(
+        reservation_time__date=today, reservation_status=ReservationStatus.CONFIRMED
+    ).count()

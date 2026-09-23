@@ -15,6 +15,15 @@ class EventStatus(models.TextChoices):
     CANCELLED = "CANCELLED", "취소"
 
 
+class EventCategory(models.TextChoices):
+    PREORDER = "PREORDER", "예매 이벤트"
+    MEMBERSHIP = "MEMBERSHIP", "멤버십 혜택"
+    PROMO = "PROMO", "프로모션"
+    SNS = "SNS", "SNS 이벤트"
+    FAN = "FAN", "팬 이벤트"
+    PARTNER = "PARTNER", "제휴 이벤트"
+
+
 class EventRewardType(models.TextChoices):
     COUPON = "COUPON", "쿠폰"
     DIGITAL_COLLECTIBLE = "DIGITAL_COLLECTIBLE", "디지털 컬렉터블"
@@ -33,7 +42,7 @@ class Event(models.Model):
     event_id = models.AutoField(primary_key=True)
     performance = models.ForeignKey(Performance, on_delete=models.CASCADE, db_column="performance_id")
     event_name = models.CharField(max_length=100)
-    event_type = models.CharField(max_length=20)
+    event_type = models.CharField(max_length=20, choices=EventCategory.choices)
     event_start = models.DateTimeField()
     event_end = models.DateTimeField()
     event_status = models.CharField(max_length=20, choices=EventStatus.choices, default=EventStatus.SCHEDULED)

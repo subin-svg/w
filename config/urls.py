@@ -17,4 +17,5 @@ urlpatterns = [
     path("api/", include("coupons.urls")),
     path("api/", include("events.urls")),
     path("api/", include("notices.urls")),
+    path("api/", include("dashboard.urls")),
 ]

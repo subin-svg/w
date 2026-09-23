@@ -4,7 +4,8 @@
 from rest_framework import generics
 from rest_framework.views import APIView
 
-from common.permissions import IsStaffOrAdmin
+from common.mixins import EnvelopeMixin
+from common.permissions import IsAdmin, IsStaffOrAdmin
 from common.response import success_response
 
 from . import services
@@ -12,7 +13,7 @@ from .models import Ticket, TicketStatus
 from .serializers import TicketSerializer, TicketVerifySerializer
 
 
-class TicketListView(generics.ListAPIView):
+class TicketListView(EnvelopeMixin, generics.ListAPIView):
     """GET /api/tickets/ — 14.6절 마이페이지"""
 
     serializer_class = TicketSerializer
@@ -21,7 +22,7 @@ class TicketListView(generics.ListAPIView):
         return Ticket.objects.filter(reservation_seat__reservation__member=self.request.user)
 
 
-class TicketDetailView(generics.RetrieveAPIView):
+class TicketDetailView(EnvelopeMixin, generics.RetrieveAPIView):
     """GET /api/tickets/{ticket_code}/ — 14.7절"""
 
     queryset = Ticket.objects.all()
@@ -30,8 +31,8 @@ class TicketDetailView(generics.RetrieveAPIView):
     lookup_field = "ticket_code"
 
 
-class TicketVerifyView(APIView):
-    """POST /api/tickets/verify/ — 14.8절, STAFF/ADMIN 전용"""
+class StaffTicketVerifyView(APIView):
+    """POST /api/staff/tickets/verify/ — 14.8절 STAFF 검표 화면, STAFF/ADMIN 공용"""
 
     permission_classes = [IsStaffOrAdmin]
 
@@ -43,10 +44,10 @@ class TicketVerifyView(APIView):
 
 
 class AdminTicketBlockView(APIView):
-    """PATCH /api/admin/tickets/{id}/block/ — 10.5절/11.1절. 실제 권한은 ADMIN 전용이어야
-    한다(18장: STAFF 권한 범위 확정 필요). 확정 전까지 IsStaffOrAdmin으로 둔다."""
+    """PATCH /api/admin/tickets/{id}/block/ — 10.5절/11.1절. 18장 체크리스트 항목이
+    ADMIN 전용으로 확정되어 IsAdmin으로 변경(관리자 페이지 전용 기능)."""
 
-    permission_classes = [IsStaffOrAdmin]
+    permission_classes = [IsAdmin]
 
     def patch(self, request, ticket_id):
         ticket = Ticket.objects.get(pk=ticket_id)

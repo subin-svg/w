@@ -1,6 +1,15 @@
-__pycache__/
+﻿__pycache__/
 *.py[cod]
+*.log
+
 .venv/
 venv/
+
 .env
 .env.*
+!.env.example
+
+db.sqlite3
+
+secrets.yml
+vault_pass.txt

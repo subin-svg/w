@@ -4,6 +4,7 @@
 from rest_framework import generics
 from rest_framework.views import APIView
 
+from common.mixins import EnvelopeMixin
 from common.permissions import IsAdmin
 from common.response import success_response
 
@@ -26,7 +27,7 @@ class ReservationCreateView(APIView):
         return success_response(ReservationDetailSerializer(reservation).data, status=201)
 
 
-class ReservationDetailView(generics.RetrieveAPIView):
+class ReservationDetailView(EnvelopeMixin, generics.RetrieveAPIView):
     """GET /api/reservations/{id}/ — 14.4절, 14.5절"""
 
     queryset = Reservation.objects.all()
@@ -35,7 +36,7 @@ class ReservationDetailView(generics.RetrieveAPIView):
     lookup_field = "reservation_id"
 
 
-class ReservationListView(generics.ListAPIView):
+class ReservationListView(EnvelopeMixin, generics.ListAPIView):
     """GET /api/reservations/mine/ — 14.6절 마이페이지"""
 
     serializer_class = ReservationDetailSerializer
@@ -53,7 +54,7 @@ class ReservationCancelView(APIView):
         return success_response()
 
 
-class AdminReservationListView(generics.ListAPIView):
+class AdminReservationListView(EnvelopeMixin, generics.ListAPIView):
     """GET /api/admin/reservations/ — 11.1절"""
 
     permission_classes = [IsAdmin]

@@ -9,6 +9,7 @@ confirm_payment() / refund_payment()는 이 프로젝트에서 가장 중요한 
 import uuid
 
 from django.db import transaction
+from django.db.models import Sum
 from django.utils import timezone
 
 from catalog.models import Seat, SeatStatus
@@ -101,3 +102,21 @@ def refund_payment(payment: Payment, allow_seat_resale: bool = False) -> None:
     if allow_seat_resale:
         seat_ids = reservation.reservation_seats.values_list("seat_id", flat=True)
         Seat.objects.filter(pk__in=seat_ids).update(seat_status=SeatStatus.AVAILABLE)
+
+
+def get_performance_revenue(performance_id: int) -> int:
+    """8장 관리자 대시보드: 결제 완료(PAID) 기준 공연 누적 매출."""
+    return (
+        Payment.objects.filter(
+            reservation__schedule__performance_id=performance_id,
+            payment_status=PaymentStatus.PAID,
+        ).aggregate(total=Sum("payment_amount"))["total"]
+        or 0
+    )
+
+
+def get_total_revenue() -> int:
+    """8장 관리자 대시보드: 전체 누적 매출(결제 완료 기준)."""
+    return Payment.objects.filter(payment_status=PaymentStatus.PAID).aggregate(total=Sum("payment_amount"))[
+        "total"
+    ] or 0

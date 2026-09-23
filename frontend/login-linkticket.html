@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로그인 - LINKTICKET</title>
+<style>
+  :root {
+    --bg: #07070d;
+    --panel: #13131f;
+    --panel-2: #191826;
+    --line: rgba(255,255,255,.08);
+    --ink: #ffffff;
+    --muted: #9a97a8;
+    --pink: #ec4899;
+    --violet: #7c3aed;
+    --grad: linear-gradient(90deg, var(--pink), var(--violet));
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink); min-height: 100vh;
+    font-family: -apple-system, "Pretendard", "Noto Sans KR", Arial, sans-serif;
+    line-height: 1.5;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; }
+
+  /* ── 헤더 (메인과 동일 톤) ───────────────────────────── */
+  header.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 68px; background: #0a0a13; border-bottom: 1px solid var(--line);
+  }
+  .left-group { display: flex; align-items: center; }
+  .left-group > * + * { margin-left: 32px; }
+  .logo { font-size: 21px; font-weight: 900; letter-spacing: .5px; }
+  .logo span { color: var(--pink); }
+  .main-nav { display: flex; font-size: 14px; font-weight: 600; }
+  .main-nav > * + * { margin-left: 40px; }
+  .main-nav a { color: #cfcbdb; }
+  .main-nav a:hover { color: #fff; }
+  .right-group { display: flex; align-items: center; }
+  .right-group > * + * { margin-left: 18px; }
+  .search-bar {
+    flex: none; width: 260px; display: flex; align-items: center;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; color: var(--muted);
+  }
+  .search-bar > * + * { margin-left: 10px; }
+  .search-bar svg { flex: none; opacity: .7; }
+  .search-bar input { flex: 1; background: none; border: none; outline: none; color: #fff; font-size: 13px; font-family: inherit; }
+  .search-bar input::placeholder { color: #726f80; }
+  .head-right { display: flex; align-items: center; font-size: 14px; color: #cfcbdb; }
+  .head-right > * + * { margin-left: 8px; }
+  .head-right .sep { color: #4b4858; }
+  @media (max-width: 980px) { .main-nav, .search-bar { display: none; } }
+
+  /* ── 배경 히어로 영역 ───────────────────────── */
+  .stage {
+    position: relative; overflow: hidden; min-height: calc(100vh - 68px);
+    display: flex; flex-direction: column;
+    background:
+      linear-gradient(180deg, rgba(5,5,10,.6), rgba(11,10,21,.8)),
+      url('assets/hero-bg.jpg') center 30% / cover no-repeat;
+  }
+
+  .stage-body {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 60px 40px; position: relative;
+  }
+
+  .side-copy {
+    position: absolute; left: 140px; top: 50%; transform: translateY(-50%);
+    max-width: 480px; text-align: left;
+  }
+  .side-copy .tag { font-size: 13px; letter-spacing: 3px; color: #d9a7ff; font-weight: 700; margin-bottom: 20px; }
+  .side-copy h1 { font-size: 48px; line-height: 1.22; margin: 0 0 18px; font-weight: 800; }
+  .side-copy h1 .hl { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .side-copy p { color: #c7c3d4; font-size: 16px; margin: 0; }
+  @media (max-width: 1320px) { .side-copy { display: none; } }
+
+  /* ── 카드 ───────────────────────────── */
+  .auth-card {
+    width: 480px; max-width: 92vw; flex: none;
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 20px; padding: 34px; box-shadow: 0 30px 70px rgba(0,0,0,.5);
+  }
+  .auth-card h2 { margin: 0 0 6px; font-size: 21px; text-align: center; }
+  .auth-card .desc { margin: 0 0 22px; font-size: 13px; color: var(--muted); text-align: center; }
+
+  .tabs { display: flex; background: var(--panel); border-radius: 10px; padding: 4px; margin-bottom: 20px; }
+  .tabs button {
+    flex: 1; padding: 11px; border: none; background: none; border-radius: 8px;
+    font-size: 14px; font-weight: 700; color: var(--muted);
+  }
+  .tabs button.active { background: var(--grad); color: #fff; }
+
+  .field { position: relative; margin-bottom: 12px; }
+  .field .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: .6; }
+  .field input {
+    width: 100%; padding: 13px 14px 13px 42px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--panel); color: #fff;
+    font-size: 14px; font-family: inherit; outline: none;
+  }
+  .field input:focus { border-color: var(--pink); }
+  .field input::placeholder { color: #726f80; }
+  .field .eye { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); }
+
+  .row-between { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 10px 0 18px; }
+  .row-between label { display: flex; align-items: center; }
+  .row-between label > * + * { margin-left: 6px; }
+  .row-between a:hover { color: #fff; }
+
+  .submit-btn {
+    width: 100%; padding: 14px; border: none; border-radius: 10px;
+    background: var(--grad); color: #fff; font-weight: 700; font-size: 14px;
+  }
+  .submit-btn:disabled { opacity: .6; cursor: not-allowed; }
+  .submit-btn:hover:not(:disabled) { filter: brightness(1.06); }
+
+  .msg { margin-top: 12px; font-size: 13px; min-height: 16px; text-align: center; }
+  .msg.success { color: #86efac; }
+  .msg.error { color: #fda4af; }
+
+
+
+  .switch-cta {
+    display: flex; align-items: center; justify-content: center;
+    padding: 13px; border-radius: 10px; background: var(--panel); font-size: 13px; color: var(--muted);
+  }
+  .switch-cta > * + * { margin-left: 8px; }
+  .switch-cta button {
+    background: none; border: 1px solid var(--pink); color: var(--pink);
+    padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .switch-cta button:hover { background: rgba(236,72,153,.12); }
+
+  #signup-panel { display: none; }
+
+  /* ── 하단 기능 소개 + 브랜드 ───────────────── */
+  .stage-footer {
+    border-top: 1px solid var(--line); padding: 26px 40px; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .stage-footer > * + * { margin-top: 16px; }
+  .feat-row { display: flex; flex-wrap: wrap; justify-content: center; }
+  .feat-row > * + * { margin-left: 34px; }
+  .feat { display: flex; align-items: center; }
+  .feat > * + * { margin-left: 10px; }
+  .feat .ico {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; color: var(--pink); flex: none;
+  }
+  .feat h5 { margin: 0; font-size: 12px; text-align: left; }
+  .feat p { margin: 0; font-size: 11px; color: var(--muted); text-align: left; }
+  .stage-footer .brand { font-size: 15px; font-weight: 900; }
+  .stage-footer .brand span { color: var(--pink); }
+  .stage-footer .tagline { font-size: 11px; letter-spacing: 2px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="left-group">
+      <div class="logo"><a href="/">LINK<span>TICKET</span></a></div>
+      <nav class="main-nav">
+        <a href="/">홈</a>
+        <a href="/performances">공연</a>
+        <a href="/tickets">티켓예매</a>
+        <a href="/events">이벤트</a>
+        <a href="/nft">NFT</a>
+      </nav>
+    </div>
+    <div class="right-group">
+      <div class="search-bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" placeholder="공연, 아티스트를 검색하세요...">
+      </div>
+      <div class="head-right">
+        <span>로그인</span><span class="sep">|</span><span>회원가입</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <div class="stage-body">
+      <div class="side-copy">
+        <div class="tag">MUSIC CONNECTS US</div>
+        <h1>특별한 순간,<br><span class="hl">언제나 당신과</span></h1>
+        <p>좋은 공연이 더 특별한 일상이 되는 곳,<br>LINK TICKET</p>
+      </div>
+
+      <div class="auth-card">
+        <h2>로그인 및 회원가입</h2>
+        <p class="desc">LINK TICKET과 함께, 더 특별한 공연을 만나보세요.</p>
+
+        <div class="tabs">
+          <button id="tab-login" class="active" type="button">로그인</button>
+          <button id="tab-signup" type="button">회원가입</button>
+        </div>
+
+        <!-- 로그인 -->
+        <div id="login-panel">
+          <form id="loginForm">
+            <div class="field">
+              <span class="ico">👤</span>
+              <input type="text" id="login_id" placeholder="아이디를 입력하세요" required>
+            </div>
+            <div class="field">
+              <span class="ico">🔒</span>
+              <input type="password" id="login_password" placeholder="비밀번호를 입력하세요" required>
+              <button type="button" class="eye" id="toggle-pw" aria-label="비밀번호 표시">👁</button>
+            </div>
+            <div class="row-between">
+              <label><input type="checkbox" id="remember_id"> 아이디 저장</label>
+              <a href="/password-reset">비밀번호를 잊으셨나요?</a>
+            </div>
+            <button type="submit" class="submit-btn">로그인</button>
+            <div class="msg" id="loginMessage"></div>
+          </form>
+
+          <div class="switch-cta">
+            아직 회원이 아니신가요?
+            <button type="button" id="go-signup">회원가입하기 →</button>
+          </div>
+        </div>
+
+        <!-- 회원가입 -->
+        <div id="signup-panel">
+          <form id="signupForm">
+            <div class="field">
+              <span class="ico">👤</span>
+              <input type="text" id="signup_id" placeholder="아이디" required>
+            </div>
+            <div class="field">
+              <span class="ico">✏️</span>
+              <input type="text" id="signup_name" placeholder="이름" required>
+            </div>
+            <div class="field">
+              <span class="ico">📱</span>
+              <input type="text" id="signup_phone" placeholder="연락처 (010-1234-5678)">
+            </div>
+            <div class="field">
+              <span class="ico">✉️</span>
+              <input type="email" id="signup_email" placeholder="이메일" required>
+            </div>
+            <div class="field" style="margin-bottom: 20px;">
+              <span class="ico">🔒</span>
+              <input type="password" id="signup_password" placeholder="비밀번호" required>
+            </div>
+            <button type="submit" class="submit-btn">회원가입</button>
+            <div class="msg" id="signupMessage"></div>
+          </form>
+
+          <div class="switch-cta" style="margin-top: 18px;">
+            이미 회원이신가요?
+            <button type="button" id="go-login">로그인하기 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <div class="feat-row">
+        <div class="feat"><span class="ico">🎫</span><div><h5>다양한 공연</h5><p>콘서트, 뮤지컬, 페스티벌까지</p></div></div>
+        <div class="feat"><span class="ico">⚡</span><div><h5>빠른 예매</h5><p>안정적이고 빠른 예매 시스템</p></div></div>
+        <div class="feat"><span class="ico">🛡️</span><div><h5>안전한 결제</h5><p>안심하고 이용하세요</p></div></div>
+        <div class="feat"><span class="ico">🤝</span><div><h5>특별한 경험</h5><p>LINK TICKET만의 이벤트</p></div></div>
+      </div>
+      <div class="brand">LINK<span>TICKET</span></div>
+      <div class="tagline">MUSIC CONNECTS US</div>
+    </div>
+  </div>
+
+<script>
+/*
+ * 로그인/회원가입 API 경로는 /api/login/, /api/signup/ (끝 슬래시 포함) 이며
+ * WAS의 실제 구현에 맞춰져 있습니다. 응답은 HTTP 상태코드(200/201=성공,
+ * 401/403/409=실패)로 판단합니다.
+ */
+
+function switchTab(target) {
+  const isLogin = target === "login";
+  document.getElementById("tab-login").classList.toggle("active", isLogin);
+  document.getElementById("tab-signup").classList.toggle("active", !isLogin);
+  document.getElementById("login-panel").style.display = isLogin ? "block" : "none";
+  document.getElementById("signup-panel").style.display = isLogin ? "none" : "block";
+}
+
+document.getElementById("tab-login").addEventListener("click", () => switchTab("login"));
+document.getElementById("tab-signup").addEventListener("click", () => switchTab("signup"));
+document.getElementById("go-signup").addEventListener("click", () => switchTab("signup"));
+document.getElementById("go-login").addEventListener("click", () => switchTab("login"));
+
+// URL에 ?tab=signup으로 들어오면 회원가입 탭으로 시작 (메인 페이지의 "회원가입" 링크용)
+if (new URLSearchParams(location.search).get("tab") === "signup") {
+  switchTab("signup");
+}
+
+// 비밀번호 표시/숨김 토글
+document.getElementById("toggle-pw").addEventListener("click", (e) => {
+  const input = document.getElementById("login_password");
+  input.type = input.type === "password" ? "text" : "password";
+});
+
+// 아이디 저장 - 이전에 저장된 아이디가 있으면 자동으로 채워줌
+const savedId = localStorage.getItem("saved_login_id");
+if (savedId) {
+  document.getElementById("login_id").value = savedId;
+  document.getElementById("remember_id").checked = true;
+}
+
+
+/* ── 로그인 ── */
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const message = document.getElementById("loginMessage");
+  const button = e.target.querySelector(".submit-btn");
+  message.className = "msg";
+  message.textContent = "";
+  button.disabled = true;
+
+  const loginId = document.getElementById("login_id").value;
+  const remember = document.getElementById("remember_id").checked;
+
+  try {
+    const response = await fetch("/api/auth/login/", {
+      method: "POST",
+      credentials: "include", // 로그인 성공 시 세션 쿠키를 받기 위해 필수
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        login_id: loginId,
+        password: document.getElementById("login_password").value,
+      }),
+    });
+    const data = await response.json();
+
+    if (response.ok) {
+      if (remember) localStorage.setItem("saved_login_id", loginId);
+      else localStorage.removeItem("saved_login_id");
+
+      message.className = "msg success";
+      message.textContent = "로그인 성공! 메인으로 이동합니다.";
+      setTimeout(() => { location.href = "/"; }, 500);
+    } else {
+      message.className = "msg error";
+      message.textContent = data.message || "아이디 또는 비밀번호가 올바르지 않습니다.";
+      button.disabled = false;
+    }
+  } catch (err) {
+    message.className = "msg error";
+    message.textContent = "WAS 서버와 통신할 수 없습니다.";
+    button.disabled = false;
+  }
+});
+
+/* ── 회원가입 ── */
+document.getElementById("signupForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const message = document.getElementById("signupMessage");
+  const button = e.target.querySelector(".submit-btn");
+  message.className = "msg";
+  message.textContent = "";
+  button.disabled = true;
+
+  try {
+    const response = await fetch("/api/auth/register/", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        login_id: document.getElementById("signup_id").value,
+        name: document.getElementById("signup_name").value,
+        phone: document.getElementById("signup_phone").value,
+        email: document.getElementById("signup_email").value,
+        password: document.getElementById("signup_password").value,
+      }),
+    });
+    const data = await response.json();
+
+    if (response.ok) {
+      message.className = "msg success";
+      message.textContent = "회원가입 완료! 로그인해주세요.";
+      document.getElementById("signupForm").reset();
+      setTimeout(() => switchTab("login"), 900);
+    } else {
+      // 우리 커스텀 에러({message: "..."}) 또는 DRF 기본 검증 에러({필드명: ["메시지"]}) 둘 다 처리
+      const firstFieldKey = Object.keys(data)[0];
+      const firstFieldMsg = Array.isArray(data[firstFieldKey]) ? data[firstFieldKey][0] : null;
+      message.className = "msg error";
+      message.textContent = data.message || firstFieldMsg || "회원가입에 실패했습니다.";
+    }
+  } catch (err) {
+    message.className = "msg error";
+    message.textContent = "WAS 서버와 통신할 수 없습니다.";
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
