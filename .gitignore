@@ -13,3 +13,6 @@ db.sqlite3
 *.env
 secrets.yml
 vault_pass.txt
+__pycache__/
+*.pyc
+db.sqlite3
