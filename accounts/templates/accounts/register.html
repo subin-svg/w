@@ -315,7 +315,7 @@
         <div class="field-row">
           <div class="field-group">
             <label>아이디 <span class="req">*</span></label>
-            <div class="input-wrap"><input type="text" placeholder="영문, 숫자 포함 4~16자" id="reg-userid"><button type="button" class="mini-btn" onclick="alert('사용 가능한 아이디입니다.')">중복확인</button></div>
+            <div class="input-wrap"><input type="text" placeholder="영문, 숫자 포함 4~16자" id="reg-userid"><button type="button" class="mini-btn" onclick="checkId()">중복확인</button></div>
           </div>
           <div class="field-group">
             <label>비밀번호 <span class="req">*</span></label>
@@ -354,7 +354,7 @@
         <div class="field-row">
           <div class="field-group">
             <label>이메일 <span class="req">*</span></label>
-            <div class="input-wrap"><input type="email" placeholder="example@naver.com" id="reg-email"><button type="button" class="mini-btn" onclick="alert('사용 가능한 이메일입니다.')">중복확인</button></div>
+            <div class="input-wrap"><input type="email" placeholder="example@naver.com" id="reg-email"><button type="button" class="mini-btn" onclick="checkEmail()">중복확인</button></div>
           </div>
         </div>
         <div class="field-row">
@@ -364,7 +364,7 @@
           </div>
           <div class="field-group">
             <label>생년월일 <span class="req">*</span></label>
-            <div class="dob-row"><select><option>년</option></select><select><option>월</option></select><select><option>일</option></select></div>
+            <div class="dob-row"><select id="reg-year"><option value="">년</option></select><select id="reg-month"><option value="">월</option></select><select id="reg-day"><option value="">일</option></select></div>
           </div>
         </div>
         <div class="field-row">
@@ -498,6 +498,34 @@
     document.getElementById('view-register').classList.toggle('hidden', view!=='register');
     if(view==='login') setSidePanel('login');
   }
+    function fillBirthSelects(){
+    const y = document.getElementById('reg-year');
+    const m = document.getElementById('reg-month');
+    const d = document.getElementById('reg-day');
+    const thisYear = new Date().getFullYear();
+    for(let i = thisYear; i >= thisYear - 100; i--){ y.add(new Option(i, i)); }
+    for(let i = 1; i <= 12; i++){ m.add(new Option(i, i)); }
+    for(let i = 1; i <= 31; i++){ d.add(new Option(i, i)); }
+  }
+    function checkId(){
+    const username = document.getElementById('reg-userid').value.trim();
+    if(!username){ alert('아이디를 입력해주세요.'); return; }
+
+    fetch('/accounts/api/check-username/?username=' + encodeURIComponent(username))
+      .then(res => res.json())
+      .then(data => { alert(data.message); })
+      .catch(() => { alert('중복확인 중 오류가 발생했습니다.'); });
+  }
+
+    function checkEmail(){
+    const email = document.getElementById('reg-email').value.trim();
+    if(!email){ alert('이메일을 입력해주세요.'); return; }
+
+    fetch('/accounts/api/check-email/?email=' + encodeURIComponent(email))
+      .then(res => res.json())
+      .then(data => { alert(data.message); })
+      .catch(() => { alert('중복확인 중 오류가 발생했습니다.'); });
+  }
   function goStep(n){
     for(let i=1;i<=3;i++){
       document.getElementById('reg-step-'+i).classList.toggle('hidden', i!==n);
@@ -534,6 +562,7 @@
     document.querySelectorAll('.req-chk,.opt-chk').forEach(c=>c.classList.add('checked'));
     document.getElementById('chk-all').classList.add('checked');
     updateStep1Button();
+    fillBirthSelects();
   });
   function togglePw(id){
     const input = document.getElementById(id);
@@ -564,8 +593,34 @@
     if(document.getElementById('reg-pw').value !== document.getElementById('reg-pw2').value){
       alert('비밀번호가 일치하지 않습니다.'); return;
     }
-    goStep(3);
+        // goStep(3);  ← 이 줄을 지우고 아래로 교체
+
+    fetch('/accounts/api/register/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('reg-userid').value.trim(),
+        password: document.getElementById('reg-pw').value,
+        email: document.getElementById('reg-email').value.trim(),
+        first_name: document.getElementById('reg-name').value.trim(),
+      }),
+    })
+    .then(response => {
+      if (!response.ok) {
+        return response.json().then(errData => { throw errData; });
+      }
+      return response.json();
+    })
+    .then(data => {
+      console.log('회원가입 성공:', data);
+      goStep(3);   // 서버 저장 성공 후에만 완료 화면으로 이동
+    })
+    .catch(error => {
+      console.error('회원가입 실패:', error);
+      alert('회원가입 실패: ' + JSON.stringify(error));
+    });
   }
+  
   function doLogin(){
     const id = document.getElementById('login-id').value.trim();
     const pw = document.getElementById('login-pw').value.trim();
@@ -589,6 +644,7 @@
     .then(data => {
         console.log('로그인 성공:', data);
         alert('로그인 성공!');
+        window.location.href = '/'
     })
     .catch((error) => {
         console.error('로그인 실패:', error);

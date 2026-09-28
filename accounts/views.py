@@ -6,9 +6,9 @@ from rest_framework.views import APIView
 
 from rest_framework.permissions import AllowAny
 
-from django.contrib.auth import authenticate, login, get_user_model
+from django.contrib.auth import authenticate, login, logout, get_user_model
 
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
 from .serializers import RegisterSerializer
 
@@ -19,7 +19,7 @@ User = get_user_model()
 class RegisterView(APIView):
 
     permission_classes = [AllowAny]
-
+    authentication_classes = [] 
 
 
     def post(self, request):
@@ -80,3 +80,36 @@ def register_view(request):
 def login_view(request):
 
     return render(request, 'accounts/register.html')
+
+
+# 5. 로그아웃
+def logout_view(request):
+    logout(request)
+    return redirect('/')
+
+
+# 6. 아이디 중복확인
+class CheckUsernameView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        username = request.query_params.get('username', '').strip()
+        if not username:
+            return Response({"available": False, "message": "아이디를 입력해주세요."})
+        if User.objects.filter(username=username).exists():
+            return Response({"available": False, "message": "이미 사용 중인 아이디입니다."})
+        return Response({"available": True, "message": "사용 가능한 아이디입니다."})
+
+# 7. 이메일 중복확인
+class CheckEmailView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        email = request.query_params.get('email', '').strip()
+        if not email:
+            return Response({"available": False, "message": "이메일을 입력해주세요."})
+        if User.objects.filter(email__iexact=email).exists():
+            return Response({"available": False, "message": "이미 사용 중인 이메일입니다."})
+        return Response({"available": True, "message": "사용 가능한 이메일입니다."})
