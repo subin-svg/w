@@ -28,3 +28,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         if User.objects.filter(email__iexact=value).exists():
             raise serializers.ValidationError("이미 사용 중인 이메일입니다.")
         return value
+
+    def validate_password(self, value):
+        if len(value) < 8:
+            raise serializers.ValidationError("비밀번호는 8자 이상이어야 합니다.")
+        return value

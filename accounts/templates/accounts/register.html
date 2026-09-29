@@ -247,7 +247,7 @@
       </div>
 
       <div class="row-between">
-        <label class="remember"><input type="checkbox" checked> 아이디 저장</label>
+        <label class="remember"><input type="checkbox" id="remember-id" checked> 아이디 저장</label>
         <a href="#" class="forgot">비밀번호를 잊으셨나요?</a>
       </div>
 
@@ -342,11 +342,11 @@
         <div class="section-label">연락처 및 추가 정보</div>
         <div class="field-row">
           <div class="field-group">
-            <label>휴대폰 번호 <span class="req">*</span></label>
+          <label>휴대폰 번호 <span class="req">*</span></label>
             <div class="phone-row">
-              <select><option>010</option><option>011</option></select>
-              <input type="text" maxlength="4" placeholder="1234">
-              <input type="text" maxlength="4" placeholder="5678">
+              <select id="reg-phone0"><option>010</option><option>011</option></select>
+              <input type="text" id="reg-phone1" maxlength="4" placeholder="1234">
+              <input type="text" id="reg-phone2" maxlength="4" placeholder="5678">
               <button type="button" class="mini-btn" onclick="startTimer()">인증번호 받기</button>
             </div>
           </div>
@@ -371,9 +371,9 @@
           <div class="field-group">
             <label>성별 <span class="req">*</span></label>
             <div class="radio-row">
-              <label class="radio-item"><input type="radio" name="gender">남자</label>
-              <label class="radio-item"><input type="radio" name="gender">여자</label>
-              <label class="radio-item"><input type="radio" name="gender" checked>선택 안 함</label>
+              <label class="radio-item"><input type="radio" name="gender" value="남">남자</label>
+              <label class="radio-item"><input type="radio" name="gender" value="여">여자</label>
+              <label class="radio-item"><input type="radio" name="gender" value="" checked>선택 안 함</label>
             </div>
           </div>
           <div class="field-group">
@@ -563,6 +563,10 @@
     document.getElementById('chk-all').classList.add('checked');
     updateStep1Button();
     fillBirthSelects();
+    const savedId = localStorage.getItem('savedUserId');
+    if (savedId) {
+      document.getElementById('login-id').value = savedId;
+    }
   });
   function togglePw(id){
     const input = document.getElementById(id);
@@ -584,6 +588,23 @@
     tick();
     timerInterval = setInterval(tick, 1000);
   }
+    function getPhoneNumber(){
+    const p0 = document.getElementById('reg-phone0').value;
+    const p1 = document.getElementById('reg-phone1').value.trim();
+    const p2 = document.getElementById('reg-phone2').value.trim();
+    return `${p0}-${p1}-${p2}`;
+  }
+  function getGender(){
+    const checked = document.querySelector('input[name="gender"]:checked');
+    return checked ? checked.value : '';
+  }
+   function getBirthDate(){                  
+    const y = document.getElementById('reg-year').value;
+    const m = document.getElementById('reg-month').value;
+    const d = document.getElementById('reg-day').value;
+    if(!y || !m || !d) return null;
+    return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  }
   function submitInfo(){
     const required = ['reg-userid','reg-pw','reg-pw2','reg-name','reg-email','reg-auth'];
     for(const id of required){
@@ -603,6 +624,9 @@
         password: document.getElementById('reg-pw').value,
         email: document.getElementById('reg-email').value.trim(),
         first_name: document.getElementById('reg-name').value.trim(),
+        phone_number: getPhoneNumber(),
+        gender: getGender(),
+        birth_date: getBirthDate(),
       }),
     })
     .then(response => {
@@ -643,6 +667,11 @@
     })
     .then(data => {
         console.log('로그인 성공:', data);
+        if (document.getElementById('remember-id').checked) {
+            localStorage.setItem('savedUserId', id);
+        } else {
+            localStorage.removeItem('savedUserId');
+        }
         alert('로그인 성공!');
         window.location.href = '/'
     })
